@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lkw-Platooning · Modellversuch</title>
+<link rel="stylesheet" href="style.css">
+<script src="model.js"></script>
+</head>
+<body>
+<header>
+<h1>Lkw-Platooning</h1>
+<p>Wie viel Diesel sparen vernetzte 40-Tonner und wo liegen die Grenzen beim Bremsen?</p>
+<nav><a href="#kolonne">Kolonne</a><a href="#paar">Windschatten</a><a href="#stopp">Bremsweg</a><a href="README.md">Methodik</a></nav>
+</header>
+<main>
+<section id="kolonne">
+<h2>50 m oder 3 m Abstand bei 80 km/h</h2>
+<div id="kolonne-80" class="tabular-nums">
+
+  <div class="viz-row" role="group" aria-label="Anzahl der Sattelzüge">
+    <span>Lkw</span>
+    <button class="btn" type="button" aria-pressed="false">2</button>
+    <button class="btn" type="button" aria-pressed="false">3</button>
+    <button class="btn" type="button" aria-pressed="false">4</button>
+    <button class="btn" type="button" aria-pressed="true">5</button>
+  </div>
+  <div>
+    <div class="text-small text-muted">80 km/h · 3 m Abstand · Fahrtrichtung nach links</div>
+    <svg class="map" role="img" width="100%" height="80" aria-label="Fünf Sattelzüge mit je drei Metern Abstand">
+      <defs>
+        <g id="reihe-rad">
+          <circle r="5.2" fill="var(--tire)"/>
+          <circle r="3" fill="var(--metal)"/>
+          <circle r="1.65" fill="var(--body-edge)"/>
+          <circle r=".6" fill="var(--background)"/>
+        </g>
+        <g id="reihe-zug" class="truck">
+          <path d="M2 28H134V33H2ZM92 33H157V36H92Z" fill="var(--body-edge)"/>
+          <rect x=".5" y=".5" width="135" height="28.4" rx=".8" fill="color-mix(in srgb,currentColor 10%,var(--background))" stroke="var(--body-edge)"/>
+          <path d="M4 1V28M131 1V28" stroke="var(--metal)"/>
+          <path d="M1 22H135V27H1Z" fill="currentColor"/>
+          <path d="M6 4H129" stroke="var(--background)" stroke-width="1.2"/>
+          <path d="M50 30H98V37H50Z" fill="var(--metal)" stroke="var(--body-edge)" stroke-width=".6"/>
+          <path d="M52 33.5H96M2 36H6V31M9 33H48" stroke="var(--body-edge)" fill="none" stroke-width="1.4"/>
+          <path d="M138 3L139 1H148Q156 2 160 8L162 11L165 23V35H159L157 30H148L145 34H138Z" fill="currentColor" stroke="var(--body-edge)" stroke-width=".8"/>
+          <path d="M141 4H149Q155 4 158 9H141Z" fill="color-mix(in srgb,currentColor 60%,var(--background))"/>
+          <path d="M149 11H160L162.5 21H156L149 19Z" fill="var(--tire)" stroke="var(--body-edge)" stroke-width=".6"/>
+          <path d="M150 12H157L153 19L150 18Z" fill="var(--body-edge)"/>
+          <path d="M146 10V27H162V22M162 15H164V19M139 8V28" fill="none" stroke="var(--body-edge)" stroke-width=".8"/>
+          <path d="M149 23H151M161 30H164" stroke="var(--background)" stroke-width="1.5"/>
+          <rect x="121" y="30" width="16.5" height="7.5" rx="1" fill="var(--metal)" stroke="var(--body-edge)" stroke-width=".7"/>
+          <path d="M124 31V37M134 31V37" stroke="var(--body-edge)" stroke-width="1.2"/>
+          <use href="#reihe-rad" x="16" y="34.8"/><use href="#reihe-rad" x="28.5" y="34.8"/><use href="#reihe-rad" x="41" y="34.8"/>
+          <use href="#reihe-rad" x="112" y="34.8"/><use href="#reihe-rad" x="152.5" y="34.8"/>
+        </g>
+      </defs>
+      <g id="reihe-bild"></g>
+    </svg>
+  </div>
+  <div class="data">
+    <table class="table table-sm">
+      <thead><tr><th>Position</th><th class="text-end">50 m</th><th class="text-end">3 m</th><th class="text-end">Gespart</th></tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <div class="text-small text-muted">Ø Ersparnis pro Lkw auf 100 km</div>
+    <div class="lining"><span class="amount" id="reihe-mittel"></span><span class="reduction" id="reihe-prozent"></span></div>
+  </div>
+  <div class="text-small text-muted">Modellwerte in Litern Diesel je 100 km · 40 t pro Lkw · windstill und eben</div>
+</div>
+<script src="kolonne.js"></script>
+</section>
+<section id="paar">
+<h2>Zwei Lkw bei unterschiedlichem Tempo</h2>
+<div id="lkw-windschatten" class="tabular-nums">
+
+  <div class="summary" aria-live="polite" aria-atomic="true">
+    <div class="text-small text-muted">Ø Diesel pro Lkw auf 100 km · Vergleich mit 25 m</div>
+    <div class="readout">
+      <span class="amount" id="lkw-average"></span>
+      <span class="delta" id="lkw-saving"></span>
+    </div>
+  </div>
+  <div>
+    <svg class="diagram" width="100%" height="120" role="img" aria-label="Zwei Sattelzüge in Fahrtrichtung nach rechts">
+      <defs>
+        <g id="lkw-rad">
+          <circle r="5.2" fill="var(--tire)"/>
+          <circle r="3" fill="var(--metal)"/>
+          <circle r="1.65" fill="var(--body-edge)"/>
+          <circle r=".6" fill="var(--background)"/>
+        </g>
+        <g id="lkw-zug" class="truck">
+          <path d="M2 28H134V33H2ZM92 33H157V36H92Z" fill="var(--body-edge)"/>
+          <rect x=".5" y=".5" width="135" height="28.4" rx=".8" fill="color-mix(in srgb,currentColor 10%,var(--background))" stroke="var(--body-edge)"/>
+          <path d="M4 1V28M131 1V28" stroke="var(--metal)"/>
+          <path d="M1 22H135V27H1Z" fill="currentColor"/>
+          <path d="M6 4H129" stroke="var(--background)" stroke-width="1.2"/>
+          <path d="M50 30H98V37H50Z" fill="var(--metal)" stroke="var(--body-edge)" stroke-width=".6"/>
+          <path d="M52 33.5H96M2 36H6V31M9 33H48" stroke="var(--body-edge)" fill="none" stroke-width="1.4"/>
+          <path d="M138 3L139 1H148Q156 2 160 8L162 11L165 23V35H159L157 30H148L145 34H138Z" fill="currentColor" stroke="var(--body-edge)" stroke-width=".8"/>
+          <path d="M141 4H149Q155 4 158 9H141Z" fill="color-mix(in srgb,currentColor 60%,var(--background))"/>
+          <path d="M149 11H160L162.5 21H156L149 19Z" fill="var(--tire)" stroke="var(--body-edge)" stroke-width=".6"/>
+          <path d="M150 12H157L153 19L150 18Z" fill="var(--body-edge)"/>
+          <path d="M146 10V27H162V22M162 15H164V19M139 8V28" fill="none" stroke="var(--body-edge)" stroke-width=".8"/>
+          <path d="M149 23H151M161 30H164" stroke="var(--background)" stroke-width="1.5"/>
+          <rect x="121" y="30" width="16.5" height="7.5" rx="1" fill="var(--metal)" stroke="var(--body-edge)" stroke-width=".7"/>
+          <path d="M124 31V37M134 31V37" stroke="var(--body-edge)" stroke-width="1.2"/>
+          <use href="#lkw-rad" x="16" y="34.8"/><use href="#lkw-rad" x="28.5" y="34.8"/><use href="#lkw-rad" x="41" y="34.8"/>
+          <use href="#lkw-rad" x="112" y="34.8"/><use href="#lkw-rad" x="152.5" y="34.8"/>
+        </g>
+      </defs>
+      <path id="lkw-road" stroke="var(--metal)" stroke-width="1.4" fill="none"/>
+      <use id="lkw-follower" href="#lkw-zug" style="color:var(--paint-a)"/>
+      <use id="lkw-leader" href="#lkw-zug" style="color:var(--paint-b)"/>
+      <path id="lkw-spacing" class="dim"/>
+      <text id="lkw-distance" y="16" text-anchor="middle" fill="var(--foreground)"></text>
+    </svg>
+    <div class="vals">
+      <div>
+        <div><span class="marker" style="color:var(--paint-a)"></span>Hinten</div>
+        <div id="lkw-follower-vol" class="measure"></div>
+        <div id="lkw-follower-drag" class="text-small text-muted"></div>
+      </div>
+      <div>
+        <div><span class="marker" style="color:var(--paint-b)"></span>Vorne</div>
+        <div id="lkw-leader-vol" class="measure"></div>
+        <div id="lkw-leader-drag" class="text-small text-muted"></div>
+      </div>
+    </div>
+  </div>
+  <div class="viz-controls">
+    <div class="field">
+      <label class="form-label" for="lkw-gap"><span class="controls-label"><span>Abstand</span><output id="lkw-gap-value" for="lkw-gap">3 m</output></span></label>
+      <input type="range" class="form-range" min="3" max="25" step="1" value="3" id="lkw-gap">
+    </div>
+    <div class="field">
+      <label class="form-label" for="lkw-speed"><span class="controls-label"><span>Tempo</span><output id="lkw-speed-value" for="lkw-speed">100 km/h</output></span></label>
+      <input type="range" class="form-range" min="60" max="100" step="1" value="100" id="lkw-speed">
+    </div>
+  </div>
+  <div class="caption text-small text-muted">Modell für zwei 40-Tonner · ebene Strecke · windstill · Zwischenwerte linear geschätzt</div>
+</div>
+<script src="paar.js"></script>
+</section>
+<section id="stopp">
+<div id="bremsweg-kolonne" class="tabular-nums">
+
+  <div class="heading">
+    <h3>Notbremsung bei 80 km/h</h3>
+    <div class="text-small text-muted">3 m je Lücke · gleichzeitiger Bremsbeginn</div>
+  </div>
+  <div>
+    <div class="viz-row text-small">
+      <span><span class="symbol" style="background:var(--viz-series-1)"></span>6 m/s²</span>
+      <span><span class="symbol" style="background:var(--viz-series-2)"></span>5 m/s² · längerer Bremsweg</span>
+    </div>
+    <svg class="road" role="img" width="100%" height="80" aria-label="Fünf Lkw, Fahrtrichtung links">
+      <defs>
+        <g id="bremsweg-rad">
+          <circle r="5.2" fill="var(--tire)"/>
+          <circle r="3" fill="var(--metal)"/>
+          <circle r="1.65" fill="var(--body-edge)"/>
+          <circle r=".6" fill="var(--background)"/>
+        </g>
+        <g id="bremsweg-zug" class="truck">
+          <path d="M2 28H134V33H2ZM92 33H157V36H92Z" fill="var(--body-edge)"/>
+          <rect x=".5" y=".5" width="135" height="28.4" rx=".8" fill="color-mix(in srgb,currentColor 10%,var(--background))" stroke="var(--body-edge)"/>
+          <path d="M4 1V28M131 1V28" stroke="var(--metal)"/>
+          <path d="M1 22H135V27H1Z" fill="currentColor"/>
+          <path d="M6 4H129" stroke="var(--background)" stroke-width="1.2"/>
+          <path d="M50 30H98V37H50Z" fill="var(--metal)" stroke="var(--body-edge)" stroke-width=".6"/>
+          <path d="M52 33.5H96M2 36H6V31M9 33H48" stroke="var(--body-edge)" fill="none" stroke-width="1.4"/>
+          <path d="M138 3L139 1H148Q156 2 160 8L162 11L165 23V35H159L157 30H148L145 34H138Z" fill="currentColor" stroke="var(--body-edge)" stroke-width=".8"/>
+          <path d="M141 4H149Q155 4 158 9H141Z" fill="color-mix(in srgb,currentColor 60%,var(--background))"/>
+          <path d="M149 11H160L162.5 21H156L149 19Z" fill="var(--tire)" stroke="var(--body-edge)" stroke-width=".6"/>
+          <path d="M150 12H157L153 19L150 18Z" fill="var(--body-edge)"/>
+          <path d="M146 10V27H162V22M162 15H164V19M139 8V28" fill="none" stroke="var(--body-edge)" stroke-width=".8"/>
+          <path d="M149 23H151M161 30H164" stroke="var(--background)" stroke-width="1.5"/>
+          <rect x="121" y="30" width="16.5" height="7.5" rx="1" fill="var(--metal)" stroke="var(--body-edge)" stroke-width=".7"/>
+          <path d="M124 31V37M134 31V37" stroke="var(--body-edge)" stroke-width="1.2"/>
+          <use href="#bremsweg-rad" x="16" y="34.8"/><use href="#bremsweg-rad" x="28.5" y="34.8"/><use href="#bremsweg-rad" x="41" y="34.8"/>
+          <use href="#bremsweg-rad" x="112" y="34.8"/><use href="#bremsweg-rad" x="152.5" y="34.8"/>
+        </g>
+      </defs>
+      <g id="bremsweg-bild"></g>
+    </svg>
+    <div class="values" role="group" aria-label="Position des Lkw mit dem längsten Bremsweg">
+      <div><button class="btn" type="button" aria-pressed="false">1</button></div>
+      <div><button class="btn" type="button" aria-pressed="true">2</button></div>
+      <div><button class="btn" type="button" aria-pressed="false">3</button></div>
+      <div><button class="btn" type="button" aria-pressed="false">4</button></div>
+      <div><button class="btn" type="button" aria-pressed="false">5</button></div>
+    </div>
+    <div class="text-small text-muted rowlabel">Kürzester eigener Bremsweg</div>
+    <div class="values" id="bremsweg-min"></div>
+    <div class="text-small text-muted rowlabel">Maximaler Platz bis zur Berührung aller Fahrzeuge davor</div>
+    <div class="values" id="bremsweg-platz"></div>
+  </div>
+  <div>
+    <label class="form-label" for="bremsweg-hindernis">Hindernis vor Lkw 1 · <output id="bremsweg-meter" for="bremsweg-hindernis">45 m</output></label>
+    <input id="bremsweg-hindernis" class="form-range" type="range" min="38" max="60" step="1" value="45">
+  </div>
+  <div class="answers" aria-live="polite" aria-atomic="true">
+    <div><div class="text-muted text-small">Rechnerische Untergrenze vorne</div><div class="number" id="bremsweg-grenze"></div></div>
+    <div><div class="text-muted text-small" id="bremsweg-titel"></div><div class="number" id="bremsweg-rest"></div></div>
+  </div>
+  <div class="text-muted text-small">Idealmodell ohne Reaktionszeit und Sicherheitsreserve · keine Fahrfreigabe</div>
+</div>
+<script src="stopp.js"></script>
+</section>
+</main>
+<footer>Idealisiertes Rechenmodell. Keine Fahranweisung. Bei 80 km/h gelten für schwere Lkw auf deutschen Autobahnen regulär 50 m Mindestabstand gemäß <a href="https://www.gesetze-im-internet.de/stvo_2013/__4.html">§ 4 Abs. 3 StVO</a>.</footer>
+</body>
+</html>
